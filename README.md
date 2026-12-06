@@ -2,7 +2,7 @@
 
 DueCall phones a business customer about an overdue invoice, verifies who it is talking to, explains what is owed, and leaves the call with a recorded outcome: a promise to pay, a payment plan, a logged dispute, or a handover to a human. It runs on **LiveKit Agents** with streaming **speech-to-text → LLM → text-to-speech**, dials real phone numbers over **SIP telephony**, and writes every commitment to a SQL ledger that a finance team can act on.
 
-**Live demo:** https://agent-starter-react-bay.vercel.app. Click **Start call**, allow the microphone, and say you're **Rohit from Shree Ganesh Traders**. The agent verifies you, explains the overdue invoice and records a promise to pay, a payment plan or a dispute. The agent runs on LiveKit Cloud (India South region) with Deepgram STT, `gpt-oss-120b` on Groq and Cartesia TTS; the web page is LiveKit's [agent-starter-react](https://github.com/livekit-examples/agent-starter-react) template.
+**Live demo:** https://duecall-demo.vercel.app. Click **Start call**, allow the microphone, and say you're **Rohit from Shree Ganesh Traders**. The agent verifies you, explains the overdue invoice and records a promise to pay, a payment plan or a dispute. The agent runs on LiveKit Cloud (India South region) with Deepgram STT, `gpt-oss-120b` on Groq and Cartesia TTS; the web page is LiveKit's [agent-starter-react](https://github.com/livekit-examples/agent-starter-react) template.
 
 ```
  Phone (SIP trunk) ─┐
