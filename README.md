@@ -2,13 +2,15 @@
 
 DueCall phones a business customer about an overdue invoice, verifies who it is talking to, explains what is owed, and leaves the call with a recorded outcome: a promise to pay, a payment plan, a logged dispute, or a handover to a human. It runs on **LiveKit Agents** with streaming **speech-to-text → LLM → text-to-speech**, dials real phone numbers over **SIP telephony**, and writes every commitment to a SQL ledger that a finance team can act on.
 
+**Live demo:** https://agent-starter-react-bay.vercel.app. Click **Start call**, allow the microphone, and say you're **Rohit from Shree Ganesh Traders**. The agent verifies you, explains the overdue invoice and records a promise to pay, a payment plan or a dispute. The agent runs on LiveKit Cloud (India South region) with Deepgram STT, `gpt-oss-120b` on Groq and Cartesia TTS; the web page is LiveKit's [agent-starter-react](https://github.com/livekit-examples/agent-starter-react) template.
+
 ```
  Phone (SIP trunk) ─┐
                     ▼
             LiveKit room ──► STT (Deepgram nova-3 | Google Chirp)
                     ▲              │  semantic turn detection + VAD
                     │              ▼
-     TTS (Cartesia │ Google) ◄── LLM (Gemini | GPT | Claude)
+     TTS (Cartesia │ Google) ◄── LLM (Groq | Gemini | GPT | Claude)
        ▲  speech normaliser        │ function calls
        │                           ▼
        │      CollectionsAgent (supervisor: verify, triage)
@@ -82,7 +84,18 @@ python -m duecall.dialer --overdue --ab v1,v2 --dry-run
 uvicorn duecall.dashboard:app --port 8000   # outcomes, promises, disputes, latency
 ```
 
-Swap providers with environment variables, no code changes: `LLM_PROVIDER=google|openai|anthropic`, `STT_PROVIDER=deepgram|google`, `TTS_PROVIDER=cartesia|google`.
+Swap providers with environment variables, no code changes: `LLM_PROVIDER=groq|google|openai|anthropic`, `STT_PROVIDER=deepgram|google`, `TTS_PROVIDER=cartesia|google`.
+
+## Deploy on LiveKit Cloud (what the live demo runs on)
+
+```bash
+lk cloud auth                                   # link the LiveKit CLI to your project
+lk agent create --secrets-file secrets.env      # builds the Dockerfile and deploys the worker
+lk agent logs                                   # wait for "registered worker" with agent_name "duecall"
+lk agent update-secrets --secrets-file secrets.env   # after rotating any key
+```
+
+`secrets.env` holds the model keys (`GROQ_API_KEY`, `DEEPGRAM_API_KEY`, `CARTESIA_API_KEY`, `LLM_PROVIDER=groq`, ...) and is git-ignored. For a browser demo, deploy LiveKit's `agent-starter-react` to Vercel with `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` and `AGENT_NAME=duecall`. Its token route is open to anyone with the link, so rotate the keys or take the page down after a review.
 
 ## Deploy on Google Cloud Run
 
@@ -94,7 +107,7 @@ The worker keeps a websocket open to LiveKit and must not be CPU-throttled, so t
 
 ## Tests
 
-44 offline tests (`pytest -q`, about a second). The conversation tests run the real LiveKit `AgentSession`, tool execution and agent handoffs with a scripted stand-in LLM (`scripted_llm.py`), so CI checks the call flow and every guardrail without API keys. Model quality is measured separately by the eval harness.
+62 offline tests (`pytest -q`, about a second). The conversation tests run the real LiveKit `AgentSession`, tool execution and agent handoffs with a scripted stand-in LLM (`scripted_llm.py`), plus regression tests built from real eval transcripts (JSON read aloud, handoffs that sounded like goodbyes, the tool-call limit), so CI checks the call flow and every guardrail without API keys. Model quality is measured separately by the eval harness.
 
 ## Layout
 
@@ -105,13 +118,14 @@ duecall/
   ledger.py        SQL ledger: customers, invoices, promises, plans, disputes, outbox, metrics
   policy.py        hard limits + policy knowledge base + BM25 retriever
   prompts.py       versioned prompts (v1 baseline, v2 voice-optimised) with content hashes
+  config.py        provider switching (Groq, Gemini, OpenAI, Anthropic; Deepgram/Google STT; Cartesia/Google TTS)
   main.py          LiveKit worker: SIP dial-out, STT/LLM/TTS session, latency metrics
   dialer.py        dispatch outbound calls, A/B prompt assignment
   dashboard.py     FastAPI dashboard over the ledger
   evaluation.py    scoring, simulated customer, LLM judge
   scripted_llm.py  deterministic LLM for offline tests
 evals/run_eval.py  prompt A/B eval CLI
-deploy/            Cloud Run deploy script
+deploy/            Cloud Run deploy script (LiveKit Cloud uses the root Dockerfile)
 ```
 
 Demo data: three accounts (`CUST-001` two invoices, one overdue; `CUST-002` part-paid and long overdue; `CUST-003` in SGD, below the plan threshold). Company and customer names are fictional.

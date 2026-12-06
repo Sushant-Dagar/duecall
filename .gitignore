@@ -4,3 +4,5 @@ __pycache__/
 data/*.db
 evals/results/
 .venv/
+secrets.env
+*.env.local
