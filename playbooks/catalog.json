@@ -1,0 +1,42 @@
+{
+  "d2c_cod_confirmation": {
+    "industry": "D2C", "goal": "Confirm a cash-on-delivery order before it ships",
+    "max_seconds": 120,
+    "variables": ["customer_name", "brand", "item", "amount_in_words", "delivery_window", "order_id"],
+    "outcomes": ["confirmed", "cancelled", "address_change", "wrong_number", "callback"],
+    "welcome": {
+      "en": "Hello, this is Asha, an AI assistant from {{brand}}. Am I speaking with {{customer_name}}?",
+      "hi": "नमस्ते, मैं {{brand}} से आशा बोल रही हूँ, एक AI assistant। क्या मेरी बात {{customer_name}} जी से हो रही है?"
+    }
+  },
+  "fintech_emi_reminder": {
+    "industry": "Fintech", "goal": "Remind a borrower about an EMI and note when they will pay",
+    "max_seconds": 180,
+    "variables": ["customer_name", "lender", "amount_in_words", "due_date", "payment_methods"],
+    "outcomes": ["promise_to_pay", "already_paid", "hardship", "dispute", "wrong_number", "callback"],
+    "welcome": {
+      "en": "Hello, this is Asha, an AI assistant from {{lender}}. Am I speaking with {{customer_name}}?",
+      "hi": "नमस्ते, मैं {{lender}} से आशा बोल रही हूँ, एक AI assistant। क्या मेरी बात {{customer_name}} जी से हो रही है?"
+    }
+  },
+  "healthcare_appointment": {
+    "industry": "Healthcare", "goal": "Confirm or move a clinic appointment",
+    "max_seconds": 150,
+    "variables": ["patient_name", "clinic", "doctor", "appointment_time", "open_slots", "arrival_note"],
+    "outcomes": ["confirmed", "rescheduled", "cancelled", "urgent", "wrong_number", "callback"],
+    "welcome": {
+      "en": "Hello, this is Asha, an AI assistant from {{clinic}}. Am I speaking with {{patient_name}}?",
+      "hi": "नमस्ते, मैं {{clinic}} से आशा बोल रही हूँ, एक AI assistant। क्या मेरी बात {{patient_name}} जी से हो रही है?"
+    }
+  },
+  "logistics_failed_delivery": {
+    "industry": "Logistics", "goal": "Fix a failed delivery by agreeing a new slot",
+    "max_seconds": 150,
+    "variables": ["customer_name", "courier", "sender", "failure_reason", "open_slots", "tracking_id"],
+    "outcomes": ["rescheduled", "address_change", "refused", "wrong_number", "callback"],
+    "welcome": {
+      "en": "Hello, this is Asha, an AI assistant from {{courier}}. Am I speaking with {{customer_name}}?",
+      "hi": "नमस्ते, मैं {{courier}} से आशा बोल रही हूँ, एक AI assistant। क्या मेरी बात {{customer_name}} जी से हो रही है?"
+    }
+  }
+}

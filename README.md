@@ -65,6 +65,10 @@ python -m evals.run_eval --versions v1,v2 --rpm 5   # pace requests on a free-ti
 
 Results are written to `evals/results/` with each prompt version's content hash, so a score always maps back to the exact prompt text. The dialer can also alternate prompt versions across live calls (`--ab v1,v2`), and the dashboard reports commitment rate per version.
 
+## Prompt playbooks for other industries
+
+[`playbooks/`](playbooks/README.md) is a small library of voice-agent prompts in English and Hindi for D2C, fintech, healthcare and logistics calls, with red-team caller scenarios and a customer intake checklist.
+
 ## Run it
 
 ```bash
